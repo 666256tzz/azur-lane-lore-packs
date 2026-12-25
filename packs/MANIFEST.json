@@ -1,0 +1,108 @@
+{
+  "bounds": [
+    0,
+    83,
+    173,
+    307,
+    387,
+    415,
+    433,
+    452,
+    472,
+    493,
+    514,
+    528,
+    553,
+    570,
+    609,
+    674,
+    717
+  ],
+  "files": [
+    {
+      "name": "shard_00.bin",
+      "binBytes": 576791,
+      "binSha256": "88db430d01ed0001c2742fa54b4ea0c0dba7a042d3b772dcbc71d76dc393d808"
+    },
+    {
+      "name": "shard_01.bin",
+      "binBytes": 586132,
+      "binSha256": "cfdc88b167fbb10c424526d561b6fa6c4723be5d95ade902b4d9f75aed92a186"
+    },
+    {
+      "name": "shard_02.bin",
+      "binBytes": 581002,
+      "binSha256": "d62d96d79dee9693d6de80ebd3a3124acb2ae65610d2229d6b89f2ccfd8f9041"
+    },
+    {
+      "name": "shard_03.bin",
+      "binBytes": 578974,
+      "binSha256": "a9425972082bc547a2ad8155c855e6a315e2e1153c7281b60961fe34ed19db43"
+    },
+    {
+      "name": "shard_04.bin",
+      "binBytes": 587846,
+      "binSha256": "0aaec197208e3139bfcabda2f4c140c2d4a94c758852eb7774d3cc6c8aef57f6"
+    },
+    {
+      "name": "shard_05.bin",
+      "binBytes": 614184,
+      "binSha256": "831e7d0b1be7555660217b952dfe5946e45153eaf197465f0ac01cff5f3d8160"
+    },
+    {
+      "name": "shard_06.bin",
+      "binBytes": 569697,
+      "binSha256": "3d8d4ffa8a6a6d5f58d1b70330a3bca12f6436b20216690ede47c1da3fb9e756"
+    },
+    {
+      "name": "shard_07.bin",
+      "binBytes": 582460,
+      "binSha256": "3a46d96f93db5bf9bab201c94dfce1164c648da9c5b527d6e79c850576a16c59"
+    },
+    {
+      "name": "shard_08.bin",
+      "binBytes": 550516,
+      "binSha256": "39fc4d0097dd9591d9cc2aa3915ef9b59a216bd98dc19fefce68448c4242409f"
+    },
+    {
+      "name": "shard_09.bin",
+      "binBytes": 599803,
+      "binSha256": "0b857af97b2bd45049c6615d28980b31ea1b80e44cc0ccd53cff41411f907924"
+    },
+    {
+      "name": "shard_10.bin",
+      "binBytes": 587339,
+      "binSha256": "ebc9c8cd906e0d36c5d80ca68b7e51112fd91f21bf838b5b5112e202811239af"
+    },
+    {
+      "name": "shard_11.bin",
+      "binBytes": 547193,
+      "binSha256": "aaa6ff9abd3298f52b2794c796c61aecf3edf5533bfeeff6e6eb8c3132e17522"
+    },
+    {
+      "name": "shard_12.bin",
+      "binBytes": 617926,
+      "binSha256": "b4ec7ee69a868bd1aaae5805220af596d7970a53ea491051877e6586af5a1879"
+    },
+    {
+      "name": "shard_13.bin",
+      "binBytes": 556811,
+      "binSha256": "a3d19cca799e61cbdce5998850776808d94308e0c8b54151dfd89f04b285c7d0"
+    },
+    {
+      "name": "shard_14.bin",
+      "binBytes": 588171,
+      "binSha256": "07143b483bcb3d88b060cfb5526ba38f45516dab8c7ce318905658b31167be37"
+    },
+    {
+      "name": "shard_15.bin",
+      "binBytes": 576061,
+      "binSha256": "1898541626e4e8c747a0f41c8d2c4501a88cbe9c3dbf94e75e2dfe95ef80176a"
+    },
+    {
+      "name": "supplement_chunks.bin",
+      "binBytes": 7528058,
+      "binSha256": "b16af052533b9ccf2238cda720bf389f925a7161283227596ce1066fc6913f0d"
+    }
+  ]
+}
