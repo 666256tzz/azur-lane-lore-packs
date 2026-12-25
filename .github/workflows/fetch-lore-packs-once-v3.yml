@@ -1,0 +1,121 @@
+name: fetch-lore-packs-once-v3
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: fetch-lore-packs-v3
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch and verify 17 lore packs by SHA-256
+        run: |
+          python3 - <<'PYEOF'
+          import base64, hashlib, json, os, time, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+
+          MAP_URLS = ["https://dpaste.org/JS6gG/raw", "https://paste.rs/RTuey"]
+          MAP_SHA = "77861bb20af5dbcb9158d8bf0340cae53b9964c8b2d0bd3a06f1ff4b218b59c2"
+          UA = "curl/8.4.0"
+
+          def fetch(url, timeout=35):
+              req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+              with urllib.request.urlopen(req, timeout=timeout) as r:
+                  return r.status, r.read()
+
+          idx = None
+          for rnd in range(8):
+              for u in MAP_URLS:
+                  try:
+                      st, b = fetch(u, 40)
+                      if st == 200:
+                          s = b.decode("utf-8").strip()
+                          dec = base64.b64decode(s, validate=True)
+                          if hashlib.sha256(dec).hexdigest() == MAP_SHA:
+                              idx = json.loads(dec.decode("utf-8"))
+                              print("Verified index from", u, flush=True)
+                              break
+                          else:
+                              print("Index sha mismatch from", u, flush=True)
+                  except Exception as e:
+                      print("Index err", u, str(e)[:120], flush=True)
+              if idx is not None:
+                  break
+              time.sleep(8)
+          assert idx is not None, "No verified transport index from mirrors"
+          assert idx.get("format") == "base64-slices-v1"
+          files = idx["files"]
+          assert len(files) == 17
+
+          tasks = []
+          for fi, f in enumerate(files):
+              assert len(f["urls"]) == f["chunkCount"] == len(f["chunkB64Sha256"])
+              for ci in range(f["chunkCount"]):
+                  tasks.append((fi, ci, f["urls"][ci], f["chunkB64Sha256"][ci]))
+
+          print("Slices total:", len(tasks), flush=True)
+          results = {}
+
+          def fetch_slice(t):
+              fi, ci, url, exp_sha = t
+              last_err = None
+              for attempt in range(14):
+                  try:
+                      st, b = fetch(url, 35)
+                      if st == 200:
+                          s = b.decode("utf-8").strip()
+                          if hashlib.sha256(s.encode("ascii")).hexdigest() == exp_sha or hashlib.sha256(b).hexdigest() == exp_sha:
+                              dec = base64.b64decode(s, validate=True)
+                              assert len(dec) > 0
+                              return (fi, ci, dec)
+                      last_err = RuntimeError("bad status or sha: st=" + str(st))
+                  except Exception as e:
+                      last_err = e
+                  time.sleep(min(50, 2.5 * (attempt + 1)))
+              raise RuntimeError("Slice failed fi=%s ci=%s url=%s err=%s" % (fi, ci, url, last_err))
+
+          t0 = time.time()
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              for n, (fi, ci, dec) in enumerate(ex.map(fetch_slice, tasks), 1):
+                  results[(fi, ci)] = dec
+                  if n % 40 == 0 or n == len(tasks):
+                      print("Slices done: %d/%d (%.1fs)" % (n, len(tasks), time.time() - t0), flush=True)
+
+          os.makedirs("packs", exist_ok=True)
+          sums = {}
+          manifest_files = []
+          for fi, f in enumerate(files):
+              buf = b"".join(results[(fi, ci)] for ci in range(f["chunkCount"]))
+              assert len(buf) == f["binBytes"], (f["name"], len(buf), f["binBytes"])
+              h = hashlib.sha256(buf).hexdigest()
+              assert h == f["binSha256"], (f["name"], h, f["binSha256"])
+              with open(os.path.join("packs", f["name"]), "wb") as out:
+                  out.write(buf)
+              sums[f["name"]] = h
+              manifest_files.append({"name": f["name"], "binBytes": f["binBytes"], "binSha256": h})
+              print("VERIFIED", f["name"], len(buf), h, flush=True)
+
+          with open("packs/SHA256SUMS.json", "w", encoding="utf-8") as sf:
+              json.dump(sums, sf, ensure_ascii=False, indent=2, sort_keys=True)
+          with open("packs/MANIFEST.json", "w", encoding="utf-8") as mf:
+              json.dump({"bounds": idx.get("bounds"), "files": manifest_files}, mf, ensure_ascii=False, indent=2)
+          with open("packs/BUILD_OK.txt", "w", encoding="utf-8") as bf:
+              bf.write("OK 17 verified files at " + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
+          print("ALL 17 PACKS VERIFIED", flush=True)
+          PYEOF
+      - name: Commit packs and remove self workflow
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add packs/
+          git rm -f .github/workflows/fetch-lore-packs-once-v3.yml
+          git commit -m "Add verified lore shard packs and self-remove one-time workflow"
+          git pull --rebase origin main
+          git push origin HEAD:main
